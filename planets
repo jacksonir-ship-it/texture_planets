@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Canvas Planet Texture</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at center, #01010f, #000000);
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="planetCanvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("planetCanvas");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    const planets = [];
+    const PLANET_COUNT = 80;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      createPlanets();
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    function randomColor() {
+      const hues = [200, 40, 120, 260]; // blue, orange, green, purple tones
+      const hue = hues[Math.floor(Math.random() * hues.length)];
+      return `hsl(${hue}, 70%, 60%)`;
+    }
+
+    function createPlanets() {
+      planets.length = 0;
+      for (let i = 0; i < PLANET_COUNT; i++) {
+        planets.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          radius: Math.random() * 40 + 10,
+          color: randomColor(),
+          glow: Math.random() * 0.5 + 0.5,
+          pulseSpeed: Math.random() * 0.01 + 0.005
+        });
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = "rgba(0, 0, 10, 1)";
+      ctx.fillRect(0, 0, w, h);
+
+      planets.forEach((p) => {
+        p.glow += p.pulseSpeed * (Math.random() > 0.5 ? 1 : -1);
+        p.glow = Math.max(0.3, Math.min(1, p.glow));
+
+        const gradient = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.radius);
+        gradient.addColorStop(0, `rgba(255,255,255,${0.2 * p.glow})`);
+        gradient.addColorStop(0.3, `${p.color}`);
+        gradient.addColorStop(1, "rgba(0,0,0,0.9)");
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fillStyle = gradient;
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    draw();
+  </script>
+</body>
+</html>
